@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="kk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hogwarts Search | Сыйқырлы Іздеу</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Spectral:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        margin: 0;
+        background: radial-gradient(circle, #2c1e1e, #000);
+        color: #78e5e8;
+        font-family: "Spectral", serif;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding-top: 50px;
+      }
+
+      h1 {
+        font-family: "Cinzel", serif;
+        font-size: 3rem;
+        text-shadow: 0 0 15px #1bebb7;
+        margin-bottom: 30px;
+      }
+
+      /* Іздеу блогы */
+      .search-container {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 40px;
+      }
+
+      input {
+        padding: 12px 20px;
+        width: 300px;
+        border: 2px solid #86eff3;
+        background: rgba(255, 255, 255, 0.1);
+        color: #ffffff;
+        border-radius: 30px;
+        font-size: 1rem;
+        outline: none;
+        transition: 0.3s;
+      }
+
+      input:focus {
+        box-shadow: 0 0 15px #b0e0d9;
+      }
+
+      button {
+        padding: 12px 25px;
+        background: #a6ebe9;
+        color: #1a1a1a;
+        border: none;
+        border-radius: 30px;
+        font-family: "Cinzel", serif;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+
+      button:hover {
+        background: #b4f0ec;
+        transform: scale(1.05);
+        box-shadow: 0 0 20px #4cc8d1;
+      }
+
+      #result {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 20px;
+        max-width: 1000px;
+      }
+
+      .char-card {
+        background: rgba(40, 40, 40, 0.8);
+        border: 1px solid #b3f5f8;
+        border-radius: 15px;
+        padding: 20px;
+        width: 220px;
+        text-align: center;
+        animation: fadeIn 0.5s ease;
+      }
+
+      .char-card img {
+        width: 150px;
+        height: 200px;
+        object-fit: cover;
+        border-radius: 10px;
+        border: 2px solid #9bebec;
+        margin-bottom: 10px;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>WIZARD SEARCH</h1>
+
+    <div class="search-container">
+      <input
+        class="inp"
+        type="text"
+        id="charInput"
+        placeholder="Type a name of the character (For example: Harry)..."
+      />
+      <button class="btn">Search</button>
+    </div>
+
+    <div id="result"></div>
+
+    <script>
+      const URL = `https://hp-api.onrender.com/api/characters`;
+      const box = document.getElementById("result");
+      const btn = document.querySelector(".btn");
+      const input = document.querySelector(".inp");
+      let data = [];
+      async function add() {
+        const promise = await fetch(URL);
+        data = await promise.json();
+
+        for (let i = 0; i < data.length; i++) {
+          if (data[i].image) {
+            const card = document.createElement("div");
+
+            card.innerHTML = `
+               <div class="char-card">
+                 <img src="${data[i].image}" alt="${data[i].name}" />
+                 <h3>${data[i].name}</h3>
+                 <p>Ancestry: ${data[i].ancestry || "Unknown"}</p>
+               </div>`;
+            box.appendChild(card);
+          }
+        }
+      }
+      add();
+      btn.addEventListener("click", function () {
+        box.innerHTML = "";
+        const value = input.value.trim().toLowerCase();
+        for (let i = 0; i < data.length; i++) {
+          const name = data[i].name.toLowerCase();
+          if (name.includes(value)) {
+            const card = document.createElement("div");
+            card.innerHTML = `
+        <div class="char-card">
+          <img src="${data[i].image}" alt="${data[i].name}" />
+          <h3>${data[i].name}</h3>
+          <p>Ancestry: ${data[i].ancestry || "Unknown"}</p>
+        </div>`;
+            box.appendChild(card);
+          }
+        }
+      });
+    </script>
+  </body>
+</html>
